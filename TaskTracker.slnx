@@ -1,0 +1,19 @@
+<Solution>
+  <Configurations>
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="TaskTracker.API/TaskTracker.API.csproj" />
+  <Project Path="TaskTracker.Application/TaskTracker.Application.csproj" />
+  <Project Path="TaskTracker.Contracts/TaskTracker.Contracts.csproj" />
+  <Project Path="TaskTracker.Domain/TaskTracker.Domain.csproj" />
+  <Project Path="TaskTracker.Infrastructure/TaskTracker.Infrastructure.csproj" />
+  <Project Path="TaskTracker.Tests/TaskTracker.Tests.csproj" />
+  <Project Path="TaskTracker.UI/TaskTracker.UI.csproj">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x86" />
+    <Deploy />
+  </Project>
+</Solution>

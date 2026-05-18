@@ -1,0 +1,70 @@
+﻿<UserControl x:Class="TaskTracker.UI.Views.UserControls.EditTaskControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:TaskTracker.UI">
+
+    <Border Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+            BorderBrush="{ThemeResource SystemControlForegroundBaseMediumLowBrush}"
+            BorderThickness="2"
+            Padding="20"
+            Width="460">
+
+        <ScrollViewer MaxHeight="520">
+            <StackPanel>
+                <TextBlock Text="{Binding DialogTitle}"
+                           FontWeight="Bold"
+                           FontSize="18"
+                           Margin="0,0,0,15"/>
+
+                <TextBlock Text="{Binding [TaskName], Source={StaticResource Loc}, Mode=OneWay}"
+                           FontWeight="SemiBold"/>
+                <TextBox Text="{Binding Title, Mode=TwoWay}"
+                         Margin="0,5,0,10"/>
+
+                <TextBlock Text="{Binding [Desc], Source={StaticResource Loc}, Mode=OneWay}"
+                           FontWeight="SemiBold"/>
+                <TextBox Text="{Binding Description, Mode=TwoWay}"
+                         AcceptsReturn="True"
+                         Height="100"
+                         TextWrapping="Wrap"
+                         Margin="0,5,0,10"/>
+
+                <TextBlock Text="{Binding [Assignee], Source={StaticResource Loc}, Mode=OneWay}" FontWeight="SemiBold"/>
+                <ComboBox ItemsSource="{Binding AssigneeOptions}"
+                          DisplayMemberPath="Login"
+                          SelectedItem="{Binding SelectedAssignee, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch"
+                          Margin="0,5,0,10"/>
+
+                <TextBlock Text="{Binding [Deadline], Source={StaticResource Loc}, Mode=OneWay}" FontWeight="SemiBold"/>
+                <CalendarDatePicker Date="{Binding Deadline, Mode=TwoWay}"
+                                    HorizontalAlignment="Stretch"
+                                    Margin="0,5,0,10"/>
+
+                <TextBlock Text="{Binding [TagsHint], Source={StaticResource Loc}, Mode=OneWay}" FontWeight="SemiBold"/>
+                <TextBox Text="{Binding TagsText, Mode=TwoWay}"
+                         PlaceholderText="bug, ui, backend"
+                         Margin="0,5,0,10"/>
+
+                <TextBlock Text="{Binding [Status], Source={StaticResource Loc}, Mode=OneWay}" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                <ComboBox ItemsSource="{Binding Statuses}"
+                          SelectedItem="{Binding Status, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch"
+                          Margin="0,5,0,10"/>
+
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Margin="0,15,0,0">
+
+                    <Button Content="{Binding [Cancel], Source={StaticResource Loc}, Mode=OneWay}"
+                            Command="{Binding CancelCommand}"
+                            Margin="0,0,10,0"/>
+
+                    <Button Content="{Binding [Save], Source={StaticResource Loc}, Mode=OneWay}"
+                            Command="{Binding SaveCommand}"
+                            Style="{StaticResource AccentButtonStyle}"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

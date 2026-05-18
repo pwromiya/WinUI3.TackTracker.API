@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "TaskTracker.UI (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "TaskTracker.UI (Unpackaged)": {
+      "commandName": "Project"
+    },
+    "WSL": {
+      "commandName": "WSL2",
+      "distributionName": ""
+    }
+  }
+}

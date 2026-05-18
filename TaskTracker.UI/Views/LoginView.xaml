@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="TaskTracker.UI.Views.LoginView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:TaskTracker.UI.Views.UserControls"
+    xmlns:app="using:TaskTracker.UI"
+    Title="Login Window">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid>
+        <StackPanel Margin="20" VerticalAlignment="Center" MaxWidth="300">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <local:LanguageSwitcher/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding [Login], Source={StaticResource Loc}, Mode=OneWay}" Margin="0,5"/>
+            <TextBox x:Name="LoginInput" Text="{Binding Login, Mode=TwoWay}" Margin="0,5"/>
+
+            <TextBlock Text="{Binding [Password], Source={StaticResource Loc}, Mode=OneWay}" Margin="0,5"/>
+            <PasswordBox x:Name="LoginPasswordBox" Margin="0,5"/>
+
+            <Button Content="{Binding [LogInAcc], Source={StaticResource Loc}, Mode=OneWay}"
+                    Click="LoginButton_Click"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,10"/>
+        </StackPanel>
+    </Grid>
+</Window>
