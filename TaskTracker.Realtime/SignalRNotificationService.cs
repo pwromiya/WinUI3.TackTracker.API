@@ -18,7 +18,7 @@ public sealed class SignalRNotificationService : INotificationService, IAsyncDis
     // Connect
     public async Task ConnectAsync(string jwtToken, int userId)
     {
-        // Reconnecting (e.g. account switch) — clean up the previous connection first
+        // Reconnecting
         if (_connection is not null)
             await DisconnectAsync();
 
