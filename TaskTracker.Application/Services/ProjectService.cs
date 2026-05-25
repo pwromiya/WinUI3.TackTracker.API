@@ -140,21 +140,23 @@ public class ProjectService : IProjectService
             ?? throw new AppException("UserNotFound");
 
         var list = new List<ProjectMemberDto>
+    {
+        new()
         {
-            new()
-            {
-                UserId = owner.Id,
-                Login = owner.Login,
-                IsProcessAdmin = true
-            }
-        };
+            UserId = owner.Id,
+            Login = owner.Login,
+            IsProcessAdmin = true
+        }
+    };
 
-        foreach (var m in await _repository.GetMembersForProjectAsync(projectId))
+        var members = await _repository.GetMembersForProjectAsync(projectId);
+
+        foreach (var m in members)
         {
             list.Add(new ProjectMemberDto
             {
                 UserId = m.UserId,
-                Login = m.User.Login,
+                Login = m.Login,
                 IsProcessAdmin = false
             });
         }

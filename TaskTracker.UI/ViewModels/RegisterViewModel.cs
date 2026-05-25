@@ -6,6 +6,7 @@ using System.Windows.Input;
 using TaskTracker.Application.ApiInterfaces;
 using TaskTracker.Application.Interfaces;
 using TaskTracker.Application.Services;
+using TaskTracker.Realtime;
 using TaskTracker.UI.Commands;
 using TaskTracker.UI.Services;
 
@@ -19,6 +20,7 @@ public class RegisterViewModel : INotifyPropertyChanged
     private readonly ILanguageService _languageService;
     private readonly TokenStorage _tokenStorage;
     private readonly IErrorHandler _errorHandler;
+    private readonly INotificationService _notificationService;
 
     private string _login = string.Empty;
 
@@ -44,7 +46,8 @@ public class RegisterViewModel : INotifyPropertyChanged
         IMessageService messageService,
         ILanguageService languageService,
         TokenStorage tokenStorage,
-        IErrorHandler errorHandler)
+        IErrorHandler errorHandler,
+        INotificationService notificationService)
     {
         _authService = authService;
         _windowService = windowService;
@@ -52,6 +55,7 @@ public class RegisterViewModel : INotifyPropertyChanged
         _languageService = languageService;
         _tokenStorage = tokenStorage;
         _errorHandler = errorHandler;
+        _notificationService = notificationService;
 
         RegisterCommand = new RelayCommand(async param => await RegisterAsync(param?.ToString()));
         OpenLoginCommand = new RelayCommand(_ =>
@@ -93,6 +97,7 @@ public class RegisterViewModel : INotifyPropertyChanged
             _tokenStorage.CurrentLogin = result.Login;
             _tokenStorage.CurrentUserId = result.Id;
 
+            await _notificationService.ConnectAsync(_tokenStorage.Token, (int)_tokenStorage.CurrentUserId);
             await _messageService.ShowInformationAsync(
                 _languageService.GetString("RegistrationSuccess"));
             _windowService.ShowMain();

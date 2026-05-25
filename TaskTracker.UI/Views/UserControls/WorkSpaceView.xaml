@@ -6,6 +6,7 @@
              xmlns:local="using:TaskTracker.UI.Views.UserControls"
              xmlns:views="using:TaskTracker.UI.Views.UserControls"
              xmlns:app="using:TaskTracker.UI"
+             xmlns:controls="using:TaskTracker.UI.Controls"
              Loaded="WorkSpaceView_Loaded">
 
     <UserControl.Resources>
@@ -184,6 +185,10 @@
                             Tag="deadline"/>
                         </ComboBox>
 
+                        <CheckBox Content="{Binding [SortDescending], Source={StaticResource Loc}, Mode=OneWay}"
+                                  IsChecked="{Binding TasksVM.Descending, Mode=TwoWay}"
+                                  VerticalAlignment="Center"/>
+
                         <TextBox PlaceholderText="{Binding [TagFilterPlaceholder], Source={StaticResource Loc}, Mode=OneWay}"
                          Text="{Binding TasksVM.TagFilter, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                          Width="150"
@@ -194,13 +199,13 @@
                         <ItemsControl ItemsSource="{Binding TasksVM.ProjectTasks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderThickness="1"
-                                            BorderBrush="LightGray"
-                                            Padding="10"
-                                            Margin="0,0,0,8"
-                                            CornerRadius="3"
-                                            Background="White"
+                                    <controls:HandCursorControl Margin="0,0,0,8"
                                             Tapped="TaskBorder_Tapped">
+                                        <Border BorderThickness="1"
+                                                BorderBrush="LightGray"
+                                                Padding="10"
+                                                CornerRadius="3"
+                                                Background="White">
                                         <StackPanel>
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
@@ -256,7 +261,8 @@
                                             <TextBlock Text="{Binding CreatedAt}" />
                                             <TextBlock Text="{Binding StatusText}" />
                                         </StackPanel>
-                                    </Border>
+                                        </Border>
+                                    </controls:HandCursorControl>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -330,7 +336,7 @@
                                                             Padding="6,2"
                                                             Command="{Binding DataContext.TasksVM.DeleteRemarkCommand, ElementName=Root}"
                                                             CommandParameter="{Binding}"
-                                                            Visibility="{Binding DataContext.IsProcessAdmin, ElementName=Root, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                            Visibility="{Binding CanDelete, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                                 </Grid>
 
                                                 <TextBlock Text="{Binding Text}"

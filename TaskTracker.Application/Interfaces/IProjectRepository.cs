@@ -1,4 +1,5 @@
 ﻿using TaskTracker.Domain.Models;
+using TaskTracker.Contracts.Requests;
 
 namespace TaskTracker.Application.Interfaces;
 
@@ -15,7 +16,7 @@ public interface IProjectRepository
     Task<bool> UserHasAccessToProjectAsync(int projectId, int userId);
     Task<bool> IsUserProjectAdminAsync(int projectId, int userId);
     Task<bool> IsValidAssigneeForProjectAsync(int projectId, int assigneeUserId);
-    Task<List<ProjectMember>> GetMembersForProjectAsync(int projectId);
+    Task<List<ProjectMemberDto>> GetMembersForProjectAsync(int projectId);
     Task<ProjectMember?> FindMemberAsync(int projectId, int userId);
     Task AddMemberAsync(ProjectMember member);
     void RemoveMember(ProjectMember member);

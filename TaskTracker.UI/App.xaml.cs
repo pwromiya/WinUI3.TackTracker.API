@@ -10,6 +10,7 @@ using TaskTracker.Application.Interfaces;
 using TaskTracker.Application.Services;
 using TaskTracker.Infrastructure.Api;
 using TaskTracker.Infrastructure.Services;
+using TaskTracker.Realtime;
 using TaskTracker.UI.Services;
 using TaskTracker.UI.ViewModels;
 using TaskTracker.UI.Views;
@@ -86,6 +87,10 @@ public partial class App : Microsoft.UI.Xaml.Application
 
         services.AddSingleton<ILoggerService, LoggerService>();
         services.AddSingleton<IErrorHandler, ErrorHandler>();
+
+        // SignalR notification service (singleton — holds a single long-lived hub connection)
+        services.AddSingleton<INotificationService>(
+            _ => new SignalRNotificationService($"{apiBaseUrl}/hubs/tasks"));
 
         services.AddLogging(builder =>
         {

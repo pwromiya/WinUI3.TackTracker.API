@@ -83,7 +83,13 @@
     <x:String x:Key="Status">Статус</x:String>
 
     <x:String x:Key="OnlyMyTasks">Толькі мае задачы</x:String>
-    <x:String x:Key="SortByCreated">створана (Змяншэнне)</x:String>
-    <x:String x:Key="SortByDeadline">тэрмін (Узрастанне)</x:String>
+    <x:String x:Key="SortByCreated">Па даце стварэння</x:String>
+    <x:String x:Key="SortByDeadline">Па тэрміне</x:String>
+    <x:String x:Key="SortDescending">Па змяншэнні</x:String>
     <x:String x:Key="TagFilterPlaceholder">Фільтр па тэгах</x:String>
+
+    <x:String x:Key="TaskNotificationAssigned">{0} прызначыў(ла) вам задачу «{1}» у праекце «{2}».</x:String>
+    <x:String x:Key="TaskNotificationUpdated">Задача «{0}» у праекце «{1}» зменена карыстальнікам {2}.</x:String>
+    <x:String x:Key="InvalidAssignee">Выбранага карыстальніка нельга прызначыць выканаўцам у гэтым праекце.</x:String>
+    <x:String x:Key="ProjectMemberNotFound">Удзельнік праекта не знойдзены.</x:String>
 </ResourceDictionary>

@@ -12,6 +12,7 @@ public interface ITaskRepository
         int userId,
         GetTasksRequest request);
     Task<ProjectTask?> GetByIdAsync(int id);
+    Task<ProjectTask?> GetByIdForUpdateAsync(int id);
     Task SaveChangesAsync();
     void Remove(ProjectTask task);
     // Business

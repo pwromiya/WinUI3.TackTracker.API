@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TaskTracker.Application.Interfaces;
@@ -8,11 +8,11 @@ using TaskTracker.Domain.Common;
 using TaskTracker.Domain.Models;
 
 namespace TaskTracker.API.Controllers;
+
 /// <summary>
 /// Controller for managing tasks (CRUD).
 /// All endpoints require authentication.
 /// </summary>
-
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
@@ -108,6 +108,7 @@ public class TasksController : ControllerBase
                 return Unauthorized();
 
             var actingUserId = int.Parse(userIdClaim.Value);
+            var actorLogin = User.FindFirst(ClaimTypes.Name)?.Value ?? "";
 
             var created = await _taskService.CreateTaskAsync(
                 request.Title,
@@ -121,7 +122,8 @@ public class TasksController : ControllerBase
                     Name = t.Name,
                     ColorHex = t.ColorHex
                 }).ToList(),
-                actingUserId);
+                actingUserId,
+                actorLogin);
 
             var taskDto = new TaskDto
             {
@@ -158,7 +160,10 @@ public class TasksController : ControllerBase
                 return Unauthorized();
 
             var userId = int.Parse(userIdClaim.Value);
-            await _taskService.UpdateTaskAsync(taskId, task, userId);
+            var actorLogin = User.FindFirst(ClaimTypes.Name)?.Value ?? "";
+
+            await _taskService.UpdateTaskAsync(taskId, task, userId, actorLogin);
+
             return NoContent();
         }
         catch (Exception ex)

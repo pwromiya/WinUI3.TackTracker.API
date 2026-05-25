@@ -78,6 +78,18 @@ public class TasksViewModel : BaseViewModel
         }
     }
 
+    private bool _descending = true;
+    public bool Descending  // Sort direction: true = descending, false = ascending
+    {
+        get => _descending;
+        set
+        {
+            _descending = value;
+            OnPropertyChanged();
+            _ = LoadTasksAsync();
+        }
+    }
+
     private string? _tagFilter;
     public string? TagFilter
     {
@@ -166,6 +178,7 @@ public class TasksViewModel : BaseViewModel
                     TaskId = SelectedTask.Id,
                     Text = NewRemarkText
                 });
+            SetRemarkPermissions(dto);
 
             Remarks.Add(dto);
 
@@ -186,9 +199,7 @@ public class TasksViewModel : BaseViewModel
 
             foreach (var r in remarks)
             {
-                r.CanDelete =
-                    r.UserLogin == CurrentUserLogin ||
-                    IsProcessAdmin;
+                SetRemarkPermissions(r);
 
                 Remarks.Add(r);
             }
@@ -212,7 +223,7 @@ public class TasksViewModel : BaseViewModel
             {
                 OnlyMyTasks = OnlyMyTasks,
                 SortBy = SortBy,
-                Descending = true,
+                Descending = Descending,
 
                 Tags = string.IsNullOrWhiteSpace(TagFilter)
                 ? null
@@ -262,5 +273,9 @@ public class TasksViewModel : BaseViewModel
     public void Clear()
     {
         ProjectTasks.Clear();
+    }
+    private void SetRemarkPermissions(RemarkDto remark)
+    {
+        remark.CanDelete = remark.UserLogin == CurrentUserLogin || IsProcessAdmin;
     }
 }

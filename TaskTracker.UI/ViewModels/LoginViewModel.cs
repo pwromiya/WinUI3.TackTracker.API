@@ -1,12 +1,13 @@
-﻿using System.ComponentModel;
+﻿using System;
+using System.ComponentModel;
+using System.Threading.Tasks;
 using System.Windows.Input;
-using TaskTracker.Application.Interfaces;
 using TaskTracker.Application.ApiInterfaces;
+using TaskTracker.Application.Interfaces;
 using TaskTracker.Application.Services;
+using TaskTracker.Realtime;
 using TaskTracker.UI.Commands;
 using TaskTracker.UI.Services;
-using System;
-using System.Threading.Tasks;
 
 namespace TaskTracker.UI.ViewModels;
 
@@ -18,6 +19,7 @@ public class LoginViewModel : INotifyPropertyChanged
     private readonly ILanguageService _languageService;
     private readonly IErrorHandler _errorHandler;
     private readonly TokenStorage _tokenStorage;
+    private readonly INotificationService _notificationService;
 
     private string _login = string.Empty;
 
@@ -39,7 +41,8 @@ public class LoginViewModel : INotifyPropertyChanged
         IMessageService messageService,
         ILanguageService languageService,
         IErrorHandler errorHandler,
-        TokenStorage tokenStorage)
+        TokenStorage tokenStorage,
+        INotificationService notificationService)
     {
         _authService = authService;
         _windowService = windowService;
@@ -47,6 +50,7 @@ public class LoginViewModel : INotifyPropertyChanged
         _languageService = languageService;
         _errorHandler = errorHandler;
         _tokenStorage = tokenStorage;
+        _notificationService = notificationService;
 
         LoginCommand = new RelayCommand(async param => await LoginAsync(param?.ToString()));
     }
@@ -64,11 +68,14 @@ public class LoginViewModel : INotifyPropertyChanged
             var result = await _authService.Login(Login, password);
             if (result != null)
             {
+                _tokenStorage.Token = result.Token;
                 _tokenStorage.CurrentLogin = result.Login;
                 _tokenStorage.CurrentUserId = result.Id;
 
+                await _notificationService.ConnectAsync(_tokenStorage.Token, (int)_tokenStorage.CurrentUserId);
                 await _messageService.ShowInformationAsync(
                     _languageService.GetString("LoginSuccess"));
+
                 _windowService.ShowMain();
                 _windowService.ClosePrevious();
             }

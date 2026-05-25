@@ -4,6 +4,7 @@ using TaskTracker.Application.Services;
 using TaskTracker.Contracts.Requests;
 using TaskTracker.Domain.Common;
 using TaskTracker.Domain.Models;
+using static Moq.It;
 
 namespace TaskTracker.Tests;
 
@@ -12,6 +13,7 @@ public class TaskServiceTests
     private readonly Mock<ITaskRepository> _repositoryMock = new();
     private readonly Mock<IProjectRepository> _projectRepositoryMock = new();
     private readonly Mock<ILoggerService> _loggerMock = new();
+    private readonly Mock<INotificationDispatcher> _notificationDispatcherMock = new();
     private readonly TaskService _service;
 
     public TaskServiceTests()
@@ -19,7 +21,8 @@ public class TaskServiceTests
         _service = new TaskService(
             _repositoryMock.Object,
             _projectRepositoryMock.Object,
-            _loggerMock.Object);
+            _loggerMock.Object,
+            _notificationDispatcherMock.Object);
     }
 
     [Fact]
@@ -87,7 +90,7 @@ public class TaskServiceTests
         _projectRepositoryMock.Setup(r => r.UserHasAccessToProjectAsync(5, 1)).ReturnsAsync(false);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            _service.GetByProjectIdForUserAsync(5, 1));
+            _service.GetByProjectIdForUserAsync(5, 1, new GetTasksRequest()));
 
         Assert.Equal("AccessDenied", ex.UserMessage);
     }
@@ -96,14 +99,15 @@ public class TaskServiceTests
     public async Task GetByProjectIdForUserAsync_Returns_Tasks_For_Owner_Project()
     {
         _projectRepositoryMock.Setup(r => r.UserHasAccessToProjectAsync(5, 1)).ReturnsAsync(true);
-        _repositoryMock.Setup(r => r.GetByProjectIdAsync(5))
+        _repositoryMock
+            .Setup(r => r.GetByProjectIdAsync(IsAny<int>(), IsAny<int>(), IsAny<GetTasksRequest>()))
             .ReturnsAsync(new List<ProjectTask>
             {
                 new() { Id = 1, Title = "T1", ProjectId = 5 },
                 new() { Id = 2, Title = "T2", ProjectId = 5 }
             });
 
-        var result = await _service.GetByProjectIdForUserAsync(5, 1);
+        var result = await _service.GetByProjectIdForUserAsync(5, 1, new GetTasksRequest());
 
         Assert.Equal(2, result.Count);
         Assert.All(result, t => Assert.Equal(5, t.ProjectId));

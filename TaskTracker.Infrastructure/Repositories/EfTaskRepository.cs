@@ -4,7 +4,6 @@ using TaskTracker.Contracts.Requests;
 using TaskTracker.Domain.Common;
 using TaskTracker.Domain.Models;
 using TaskTracker.Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace TaskTracker.Infrastructure.Repositories;
 
@@ -40,6 +39,7 @@ public class EfTaskRepository : ITaskRepository
         try
         {
             var query = _context.ProjectTasks
+                .AsNoTracking()
                 .Include(t => t.Tags)
                 .Include(t => t.Remarks)
                     .ThenInclude(r => r.User)
@@ -81,7 +81,7 @@ public class EfTaskRepository : ITaskRepository
             query = request.SortBy switch
             {
                 "deadline" => request.Descending
-                    ? query.OrderBy(t => t.Deadline)
+                    ? query.OrderByDescending(t => t.Deadline)
                     : query.OrderBy(t => t.Deadline),
 
                 "created" => request.Descending
@@ -104,11 +104,29 @@ public class EfTaskRepository : ITaskRepository
         try
         {
             return await _context.ProjectTasks
+                .AsNoTracking()
                 .Include(t => t.Project)
                 .Include(t => t.Tags)
                 .Include(t => t.AssignedUser)
                 .Include(t => t.Remarks)
                     .ThenInclude(r => r.User)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(t => t.Id == taskId);
+        }
+        catch (Exception ex)
+        {
+            throw new AppException("DbReadFailed", ex);
+        }
+    }
+
+    public async Task<ProjectTask?> GetByIdForUpdateAsync(int taskId)
+    {
+        try
+        {
+            return await _context.ProjectTasks
+                .Include(t => t.Project)
+                .Include(t => t.Tags)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(t => t.Id == taskId);
         }
         catch (Exception ex)

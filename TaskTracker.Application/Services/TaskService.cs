@@ -2,25 +2,27 @@
 using TaskTracker.Contracts.Requests;
 using TaskTracker.Domain.Common;
 using TaskTracker.Domain.Models;
+using TaskTracker.Realtime;
 
 namespace TaskTracker.Application.Services;
 
-// Service for TasksViewModel (CRUD with Task)
 public class TaskService : ITaskService
 {
     private readonly ITaskRepository _repository;
     private readonly IProjectRepository _projectRepository;
     private readonly ILoggerService _logger;
+    private readonly INotificationDispatcher _notificationDispatcher;
 
     public TaskService(
         ITaskRepository repository,
         IProjectRepository projectRepository,
-        ILoggerService logger
-    )
+        ILoggerService logger,
+        INotificationDispatcher notificationDispatcher)
     {
         _repository = repository;
         _projectRepository = projectRepository;
         _logger = logger;
+        _notificationDispatcher = notificationDispatcher;
     }
 
     public async Task<ProjectTask> CreateTaskAsync(
@@ -31,7 +33,8 @@ public class TaskService : ITaskService
         DateTime? deadline,
         int? assignedUser,
         List<Tag> tags,
-        int actingUserId)
+        int actingUserId,
+        string actorLogin = "")
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new AppException("TaskNameEmpty");
@@ -55,7 +58,6 @@ public class TaskService : ITaskService
             Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
             Status = (TaskTracker.Domain.Models.TaskStatus)status,
             ProjectId = projectId,
-            Project = project,
             CreatedAt = DateTime.Now,
             Deadline = deadline,
             AssignedUserId = assignedUser,
@@ -65,11 +67,24 @@ public class TaskService : ITaskService
         await _repository.AddAsync(task);
         await _repository.SaveChangesAsync();
 
+        if (task.AssignedUserId is int assignee && assignee != actingUserId)
+        {
+            await _notificationDispatcher.NotifyTaskAssignedAsync(assignee, new TaskNotificationDto
+            {
+                TaskId = task.Id,
+                TaskTitle = task.Title,
+                ProjectId = task.ProjectId,
+                ProjectName = project.Name,
+                ActorLogin = actorLogin,
+                IsAssignment = true
+            });
+        }
+
         _logger.LogInformation(
             "Adding new task with id: {taskId} for project with id: {taskProjectId} for user with id: {taskProjectUserId}",
             task.Id,
             task.ProjectId,
-            task.Project.UserId);
+            project.UserId);
 
         return task;
     }
@@ -105,14 +120,17 @@ public class TaskService : ITaskService
         return MapToDto(t);
     }
 
-    public async Task UpdateTaskAsync(int taskId, TaskDto taskDto, int userId)
+    public async Task UpdateTaskAsync(int taskId, TaskDto taskDto, int userId, string actorLogin = "")
     {
-        var task = await _repository.GetByIdAsync(taskId);
+        var task = await _repository.GetByIdForUpdateAsync(taskId);
         if (task == null)
             throw new AppException("TaskNotFound");
 
         if (!await _projectRepository.IsUserProjectAdminAsync(task.ProjectId, userId))
             throw new AppException("AccessDenied");
+
+        var oldAssigneeId = task.AssignedUserId;
+        var oldStatus = task.Status;
 
         if (task.AssignedUserId != taskDto.AssignedUserId)
         {
@@ -171,6 +189,28 @@ public class TaskService : ITaskService
         }
 
         await _repository.SaveChangesAsync();
+
+        if (task.AssignedUserId is not int assignee || assignee == userId)
+            return;
+
+        var notification = new TaskNotificationDto
+        {
+            TaskId = task.Id,
+            TaskTitle = task.Title,
+            ProjectId = task.ProjectId,
+            ProjectName = task.Project?.Name ?? "",
+            ActorLogin = actorLogin
+        };
+
+        if (oldAssigneeId != task.AssignedUserId)
+        {
+            notification.IsAssignment = true;
+            await _notificationDispatcher.NotifyTaskAssignedAsync(assignee, notification);
+        }
+        else if (oldStatus != task.Status)
+        {
+            await _notificationDispatcher.NotifyTaskUpdatedAsync(assignee, notification);
+        }
     }
 
     public async Task DeleteTaskAsync(int taskId, int userId)

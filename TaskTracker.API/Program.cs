@@ -7,19 +7,16 @@ using TaskTracker.Application.Services;
 using TaskTracker.Infrastructure.Data;
 using TaskTracker.Infrastructure.Repositories;
 using TaskTracker.Infrastructure.Services;
+using TaskTracker.Realtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // JWT Configuration
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
-// Debug output
-Console.WriteLine(jwtSettings["Key"]);
-Console.WriteLine(jwtSettings["Issuer"]);
-Console.WriteLine(jwtSettings["Audience"]);
-Console.WriteLine(jwtSettings["ExpireMinutes"]);
-
 // JWT Bearer
+// OnMessageReceived reads the token from the query-string for WebSocket connections,
+// because browsers cannot add the Authorization header during a WebSocket upgrade.
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -39,12 +36,34 @@ builder.Services.AddAuthentication(options =>
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(jwtSettings["Key"]))
     };
-});
 
-// Add services to the container.
+    // Read access_token from query-string; used by SignalR during WebSocket upgrade
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            var path = context.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(accessToken) &&
+                path.StartsWithSegments("/hubs"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
+    };
+});
 
 // Controllers
 builder.Services.AddControllers();
+
+// SignalR
+builder.Services.AddSignalR(options =>
+{
+    options.HandshakeTimeout = TimeSpan.FromSeconds(30);
+    options.KeepAliveInterval = TimeSpan.FromSeconds(15);
+    options.MaximumReceiveMessageSize = 64 * 1024;
+});
 
 // DbContext
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -59,6 +78,7 @@ builder.Services.AddScoped<IRemarkRepository, EfRemarkRepository>();
 // Application Services
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<INotificationDispatcher, SignalRNotificationDispatcher>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRemarkService, RemarkService>();
 
@@ -87,11 +107,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-// Configure the HTTP request pipeline.
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -99,6 +118,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+
+app.UseCors("AllowAll");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -108,5 +129,8 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapControllers();
+
+// SignalR hub endpoint
+app.MapHub<TaskHub>("/hubs/tasks");
 
 app.Run();

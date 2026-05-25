@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TaskTracker.Application.Interfaces;
+using TaskTracker.Contracts.Requests;
 using TaskTracker.Domain.Common;
 using TaskTracker.Domain.Models;
 using TaskTracker.Infrastructure.Data;
@@ -35,7 +36,9 @@ public class EfProjectRepository : IProjectRepository
         try
         {
             return await _context.Projects
+                .AsNoTracking()
                 .Include(p => p.Tasks)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
         catch (Exception ex)
@@ -49,10 +52,12 @@ public class EfProjectRepository : IProjectRepository
         try
         {
             return await _context.Projects
+                .AsNoTracking()
                 .Where(p =>
                     p.UserId == userId ||
                     _context.ProjectMembers.Any(m => m.ProjectId == p.Id && m.UserId == userId))
                 .Include(p => p.Tasks)
+                .AsSplitQuery()
                 .ToListAsync();
         }
         catch (Exception ex)
@@ -134,13 +139,20 @@ public class EfProjectRepository : IProjectRepository
         }
     }
 
-    public async Task<List<ProjectMember>> GetMembersForProjectAsync(int projectId)
+    public async Task<List<ProjectMemberDto>> GetMembersForProjectAsync(int projectId)
     {
         try
         {
             return await _context.ProjectMembers
+                .AsNoTracking()
                 .Include(m => m.User)
+                .AsSplitQuery()
                 .Where(m => m.ProjectId == projectId)
+                .Select(m => new ProjectMemberDto
+                {
+                    UserId = m.UserId,
+                    Login = m.User.Login
+                })
                 .ToListAsync();
         }
         catch (Exception ex)

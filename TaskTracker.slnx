@@ -9,6 +9,7 @@
   <Project Path="TaskTracker.Contracts/TaskTracker.Contracts.csproj" />
   <Project Path="TaskTracker.Domain/TaskTracker.Domain.csproj" />
   <Project Path="TaskTracker.Infrastructure/TaskTracker.Infrastructure.csproj" />
+  <Project Path="TaskTracker.Realtime/TaskTracker.Realtime.csproj" />
   <Project Path="TaskTracker.Tests/TaskTracker.Tests.csproj" />
   <Project Path="TaskTracker.UI/TaskTracker.UI.csproj">
     <Platform Solution="*|ARM64" Project="ARM64" />

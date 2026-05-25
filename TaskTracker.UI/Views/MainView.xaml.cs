@@ -11,5 +11,9 @@ public sealed partial class MainView : Window
 
         if (Content is FrameworkElement root)
             root.DataContext = viewModel;
+
+        // Запускаем SignalR-подключение после построения окна.
+        // Fire-and-forget: ошибки обрабатываются внутри InitializeAsync.
+        _ = viewModel.InitializeAsync();
     }
 }

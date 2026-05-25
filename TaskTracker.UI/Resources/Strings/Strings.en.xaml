@@ -83,8 +83,14 @@
     <x:String x:Key="Status">Status</x:String>
 
     <x:String x:Key="OnlyMyTasks">Only my tasks</x:String>
-    <x:String x:Key="SortByCreated">created (Descending)</x:String>
-    <x:String x:Key="SortByDeadline">deadline (Ascending)</x:String>
+    <x:String x:Key="SortByCreated">Created</x:String>
+    <x:String x:Key="SortByDeadline">Deadline</x:String>
+    <x:String x:Key="SortDescending">Descending</x:String>
     <x:String x:Key="TagFilterPlaceholder">Tag filter</x:String>
+
+    <x:String x:Key="TaskNotificationAssigned">{0} assigned you task "{1}" in project "{2}".</x:String>
+    <x:String x:Key="TaskNotificationUpdated">Task "{0}" in project "{1}" was updated by {2}.</x:String>
+    <x:String x:Key="InvalidAssignee">The selected user cannot be assigned to this project.</x:String>
+    <x:String x:Key="ProjectMemberNotFound">Project member not found.</x:String>
 
 </ResourceDictionary>

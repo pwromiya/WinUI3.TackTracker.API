@@ -8,6 +8,7 @@ using TaskTracker.Application.ApiInterfaces;
 using TaskTracker.Application.Interfaces;
 using TaskTracker.Application.Services;
 using TaskTracker.Contracts.Requests;
+using TaskTracker.Realtime;
 using TaskTracker.UI.Commands;
 using TaskTracker.UI.Services;
 using System.Collections.Generic;
@@ -23,6 +24,7 @@ public class MainViewModel : INotifyPropertyChanged
     private readonly ILanguageService _languageService;
     private readonly TokenStorage _tokenStorage;
     private readonly IAuthApiService _authApiService;
+    private readonly INotificationService _notificationService;
 
     private object? _currentDialog;
 
@@ -62,7 +64,8 @@ public class MainViewModel : INotifyPropertyChanged
         IMessageService messageService,
         IAuthApiService authApiService,
         TokenStorage tokenStorage,
-        ILanguageService languageService)
+        ILanguageService languageService,
+        INotificationService notificationService)
     {
         ProjectsVM = projectsVM;
         TasksVM = tasksVM;
@@ -73,6 +76,10 @@ public class MainViewModel : INotifyPropertyChanged
         _authApiService = authApiService;
         _tokenStorage = tokenStorage;
         _languageService = languageService;
+        _notificationService = notificationService;
+
+        // Subscribe to push-notifications; unsubscribe in Logout()
+        _notificationService.NotificationReceived += OnNotificationReceived;
 
         ((INotifyPropertyChanged)ProjectsVM).PropertyChanged += OnProjectsVmPropertyChanged;
 
@@ -119,6 +126,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (e.PropertyName == nameof(ProjectsViewModel.SelectedProject))
         {
             TasksVM.SelectedProjectId = ProjectsVM.SelectedProject?.Id;
+            TasksVM.IsProcessAdmin = IsProcessAdmin; // Keep TasksVM in sync for remark delete permissions
 
             OnPropertyChanged(nameof(ProjectsVM));
             OnPropertyChanged(nameof(IsProcessAdmin));
@@ -183,8 +191,65 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    // Opens the SignalR connection after the main window is shown
+    public async Task InitializeAsync()
+    {
+        if (_tokenStorage.Token is null || _tokenStorage.CurrentUserId is null)
+            return;
+
+        TasksVM.CurrentUserLogin = CurrentUserLogin; // Propagate login to TasksVM so remark delete permissions work correctly
+
+        try
+        {
+            await _notificationService.ConnectAsync(
+                _tokenStorage.Token,
+                _tokenStorage.CurrentUserId.Value);
+        }
+        catch (Exception ex)
+        {
+            // Connection failure must not block the main UI
+            _errorHandler.Handle(ex);
+        }
+    }
+
+    // Incoming notification handler (SignalR thread → marshaled to UI thread)
+    private void OnNotificationReceived(TaskNotificationDto notification)
+    {
+        App.UiDispatcherQueue?.TryEnqueue(async () =>
+        {
+            try
+            {
+                var message = notification.IsAssignment
+                    ? string.Format(
+                        _languageService.GetString("TaskNotificationAssigned"),
+                        notification.ActorLogin,
+                        notification.TaskTitle,
+                        notification.ProjectName)
+                    : string.Format(
+                        _languageService.GetString("TaskNotificationUpdated"),
+                        notification.TaskTitle,
+                        notification.ProjectName,
+                        notification.ActorLogin);
+
+                await _messageService.ShowInformationAsync(message);
+
+                // Reload tasks if the affected project is currently open
+                if (TasksVM.SelectedProjectId == notification.ProjectId)
+                    await TasksVM.LoadTasksAsync();
+            }
+            catch
+            {
+                // Ignore display errors (e.g. another dialog already open)
+            }
+        });
+    }
+
     private void Logout()
     {
+        // Unsubscribe before disconnecting to avoid memory leaks
+        _notificationService.NotificationReceived -= OnNotificationReceived;
+        _ = _notificationService.DisconnectAsync();
+
         _authApiService.ClearToken();
         _windowService.ShowRegister();
         _windowService.ClosePrevious();

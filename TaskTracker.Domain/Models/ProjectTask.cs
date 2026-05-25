@@ -1,5 +1,4 @@
-﻿using System.ComponentModel;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TaskTracker.Domain.Models;
 
@@ -15,69 +14,15 @@ public enum TaskStatus
 }
 
 // Project task Domain model
-public class ProjectTask : INotifyPropertyChanged
+public class ProjectTask
 {
-    private TaskStatus _status;
-    private string _title = "";
-    private string? _description;
-
     public int Id { get; set; }
-
-    [NotMapped]
-    public Action? StatusChangedCallback { get; set; }
-
-    public TaskStatus Status
-    {
-        get => _status;
-        set
-        {
-            if (_status == value) return;
-
-            _status = value;
-            OnPropertyChanged(nameof(Status));
-
-            StatusChangedCallback?.Invoke();
-        }
-    }
-
-    public string Title
-    {
-        get => _title;
-        set
-        {
-            if (_title == value) return;
-
-            _title = value;
-            OnPropertyChanged(nameof(Title));
-        }
-    }
-
-    public string? Description
-    {
-        get => _description;
-        set
-        {
-            if (_description == value) return;
-
-            _description = value;
-            OnPropertyChanged(nameof(Description));
-        }
-    }
+    public TaskStatus Status { get; set; } = TaskStatus.Todo;
+    public string Title { get; set; } = "";
+    public string? Description { get; set; }
 
     public int ProjectId { get; set; }
-    public DateTime CreatedAt { get; set; }
-
-    public ProjectTask()
-    {
-        CreatedAt = DateTime.Now;
-
-        _status = TaskStatus.Todo;
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    protected void OnPropertyChanged(string propertyName) =>
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public Project Project { get; set; } = null!;
 

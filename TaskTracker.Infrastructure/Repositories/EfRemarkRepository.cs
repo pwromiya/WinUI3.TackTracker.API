@@ -21,6 +21,7 @@ public class EfRemarkRepository : IRemarkRepository
         try
         {
             return await _context.Remarks
+                .AsNoTracking()
                 .Include(r => r.User)
                 .Include(r => r.ProjectTask)
                     .ThenInclude(t => t.Project)
@@ -37,12 +38,13 @@ public class EfRemarkRepository : IRemarkRepository
         try
         {
             return await _context.Remarks
+                .AsNoTracking()
                 .Include(r => r.User)
                 .Include(r => r.ProjectTask)
                     .ThenInclude(t => t.Project)
                 .Where(r => r.ProjectTaskId == taskId)
-                .OrderByDescending(r => r.CreatedAt)
                 .OrderBy(r => r.CreatedAt)
+                .AsSplitQuery()
                 .ToListAsync();
         }
         catch (Exception ex)

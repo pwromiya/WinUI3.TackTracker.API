@@ -24,8 +24,8 @@ public sealed partial class WorkSpaceView : UserControl
 
     private void TaskBorder_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
     {
-        if (sender is Border border &&
-            border.DataContext is TaskDto task &&
+        if (sender is FrameworkElement fe &&
+            fe.DataContext is TaskDto task &&
             DataContext is MainViewModel vm)
         {
             vm.TasksVM.SelectedTask = task;
